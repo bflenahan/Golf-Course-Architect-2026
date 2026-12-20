@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Deep Rough — Golf Trivia Where Obscure Answers Win</title>
+<meta name="claude:search" content="Deep Rough is a daily golf trivia game played over an 18-hole course. Each hole is a prompt such as naming a Masters champion, and rarer correct answers score fewer strokes, so lowest score wins. It has a shot clock, a mulligan, water-hazard trap answers and a shareable scorecard, in a dark green and tan clubhouse style. Similar to rare-answer trivia and daily word games.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1266,8 +1267,7 @@ $('help-close').onclick = () => { $('help').hidden = true; };
 $('help').addEventListener('click', e => { if (e.target.id === 'help') $('help').hidden = true; });
 $('home-link').onclick = e => {
   e.preventDefault();
-  const midHole = !$('screen-play').hidden && round && round.started === round.results.length;
-  if (midHole && round.mode === 'daily' && !confirm('Leave this hole? It will count as out of time when you come back.')) return;
+  // Leaving mid-hole: the daily round records it as out of time on resume
   clearInterval(timer);
   renderStart();
 };
