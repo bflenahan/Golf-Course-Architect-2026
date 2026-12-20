@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Rough — Golf Trivia Where Obscure Answers Win</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-deep: #121f12;
+  --green: #1d3a1d;
+  --fairway: #2f5a2a;
+  --tan: #c8a96e;
+  --tan-light: #ecdaa8;
+  --cream: #f4eddb;
+  --paper: #fbf7ec;
+  --ink: #1a1008;
+  --ink-soft: #5a4a36;
+  --red: #c03030;
+  --birdie: #2b6cb0;
+  --eagle: #7b3fb0;
+  --par: #3d7a34;
+  --bogey: #c9892a;
+  --double: #c8582a;
+  --lost: #b02a2a;
+  --water: #2a7fb0;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: 'Lato', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cream);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 60px, rgba(0,0,0,0.04) 60px 120px),
+    radial-gradient(ellipse at top, #24442220 0%, transparent 70%),
+    var(--green-deep);
+  min-height: 100vh;
+}
+h1, h2, h3, .serif { font-family: 'Playfair Display', Georgia, serif; }
+button { font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* ── Top bar ── */
+.top {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 720px; margin: 0 auto; padding: 14px 18px;
+  border-bottom: 1px solid rgba(200,169,110,0.25);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--tan-light); text-decoration: none; }
+.brand svg { width: 28px; height: 28px; }
+.brand span { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 22px; letter-spacing: 0.5px; }
+.icon-btn {
+  background: transparent; border: 1px solid rgba(200,169,110,0.4); color: var(--tan-light);
+  width: 34px; height: 34px; border-radius: 50%; font-weight: 700;
+}
+.icon-btn:hover { background: rgba(200,169,110,0.15); }
+
+main { max-width: 720px; margin: 0 auto; padding: 20px 18px 60px; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: none; border-radius: 999px; padding: 13px 26px; font-weight: 700; font-size: 16px;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--tan); color: var(--ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; color: var(--tan-light); border: 1px solid rgba(200,169,110,0.5); }
+.btn-ghost:hover { background: rgba(200,169,110,0.12); }
+.btn-dark { background: var(--green); color: var(--cream); }
+.btn-dark:hover { filter: brightness(1.2); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+
+/* ── Paper card ── */
+.card {
+  background: var(--paper); color: var(--ink); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(107,76,42,0.15);
+  padding: 24px;
+}
+
+/* ── Start screen ── */
+.hero { text-align: center; padding: 18px 0 8px; }
+.hero h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1; color: var(--tan-light); font-weight: 900; }
+.hero p.tag { margin-top: 10px; font-size: 18px; color: var(--cream); opacity: 0.85; font-style: italic; font-family: 'Playfair Display', serif; }
+.course-card { margin-top: 26px; text-align: center; }
+.course-card .eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+.course-card h2 { font-size: 30px; margin: 4px 0 2px; }
+.course-card .meta { color: var(--ink-soft); }
+.par-strip { display: flex; justify-content: center; gap: 4px; margin-top: 14px; flex-wrap: wrap; }
+.par-strip span {
+  width: 24px; height: 24px; border-radius: 4px; font-size: 12px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #e9e0c8; color: var(--ink-soft);
+}
+.par-strip span.done { background: var(--fairway); color: var(--cream); }
+.how { margin-top: 22px; }
+.how h3 { font-size: 20px; margin-bottom: 10px; color: var(--ink); }
+.how ol { padding-left: 20px; color: var(--ink); }
+.how li { margin: 6px 0; }
+.ladder { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+.ladder td { padding: 6px 8px; border-top: 1px solid #e7dcc2; }
+.ladder td:last-child { text-align: right; font-weight: 700; }
+.stats { display: flex; justify-content: center; gap: 28px; margin-top: 22px; color: var(--tan-light); text-align: center; }
+.stats b { display: block; font-size: 26px; font-family: 'Playfair Display', serif; color: var(--cream); }
+.stats small { text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px; opacity: 0.8; }
+
+/* ── Play screen ── */
+.hole-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 10px; }
+.hole-num { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--tan-light); }
+.hole-num b { font-size: 40px; line-height: 1; color: var(--cream); margin-right: 4px; }
+.par-badge {
+  background: var(--tan); color: var(--ink); font-weight: 900; border-radius: 6px; padding: 3px 10px;
+  font-family: 'Playfair Display', serif; font-size: 18px;
+}
+.thru { text-align: right; color: var(--tan-light); font-size: 13px; }
+.thru b { display: block; font-size: 26px; color: var(--cream); font-family: 'Playfair Display', serif; line-height: 1.1; }
+.dots { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; margin-bottom: 16px; }
+.dots i { height: 6px; border-radius: 3px; background: rgba(200,169,110,0.2); }
+.dots i.cur { background: var(--tan); }
+.dots i.r-ace, .dots i.r-albatross, .dots i.r-eagle { background: var(--eagle); }
+.dots i.r-birdie { background: var(--birdie); }
+.dots i.r-par { background: var(--par); }
+.dots i.r-bogey { background: var(--bogey); }
+.dots i.r-double { background: var(--double); }
+.dots i.r-lost, .dots i.r-time { background: var(--lost); }
+.dots i.r-water { background: var(--water); }
+
+.prompt-card { position: relative; }
+.prompt { font-family: 'Playfair Display', serif; font-size: clamp(24px, 5.5vw, 32px); font-weight: 700; line-height: 1.2; padding-right: 76px; }
+.note { color: var(--ink-soft); margin-top: 6px; font-size: 14px; padding-right: 76px; }
+.clock { position: absolute; top: 20px; right: 20px; width: 62px; height: 62px; }
+.clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.clock circle { fill: none; stroke-width: 6; }
+.clock .bg { stroke: #e9e0c8; }
+.clock .fg { stroke: var(--fairway); stroke-linecap: round; transition: stroke 0.3s; }
+.clock.low .fg { stroke: var(--red); }
+.clock span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; }
+.answer-form { display: flex; gap: 10px; margin-top: 22px; }
+.answer-form input {
+  flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 13px 16px; border-radius: 10px;
+  border: 2px solid #d8caa6; background: #fff; color: var(--ink); outline: none;
+}
+.answer-form input:focus { border-color: var(--fairway); }
+.hint { min-height: 24px; margin-top: 10px; color: var(--ink-soft); font-size: 14px; }
+.hint.warn { color: var(--double); font-weight: 700; }
+.mulligan-chip { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--tan-light); }
+
+/* ── Reveal ── */
+.reveal { margin-top: 16px; text-align: center; animation: pop 0.25s ease; }
+@keyframes pop { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.result-badge {
+  display: inline-block; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 34px;
+  padding: 4px 22px; border-radius: 999px; color: #fff;
+}
+.result-badge.ace, .result-badge.albatross, .result-badge.eagle { background: var(--eagle); }
+.result-badge.birdie { background: var(--birdie); }
+.result-badge.par { background: var(--par); }
+.result-badge.bogey { background: var(--bogey); }
+.result-badge.double { background: var(--double); }
+.result-badge.lost, .result-badge.time { background: var(--lost); }
+.result-badge.water { background: var(--water); }
+.reveal .strokes { margin-top: 8px; font-weight: 700; }
+.reveal .said { margin-top: 6px; color: var(--ink-soft); }
+.reveal .quip { margin-top: 8px; font-style: italic; font-family: 'Playfair Display', serif; font-size: 17px; }
+.peek { margin-top: 16px; text-align: left; background: #f1e9d4; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.peek div + div { margin-top: 6px; }
+.peek b { color: var(--ink); }
+.peek .label { text-transform: uppercase; letter-spacing: 1px; font-size: 11px; color: var(--ink-soft); font-weight: 700; display: block; }
+
+/* ── End screen ── */
+.final { text-align: center; }
+.final .eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+.final .big { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 72px; line-height: 1; margin-top: 6px; }
+.final .big.under { color: var(--red); }
+.final .sub { color: var(--ink-soft); margin-top: 4px; }
+.final .verdict { margin-top: 8px; font-style: italic; font-family: 'Playfair Display', serif; font-size: 18px; }
+.sc-wrap { overflow-x: auto; margin-top: 18px; }
+table.sc { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 13px; text-align: center; }
+table.sc + table.sc { margin-top: 10px; }
+table.sc th, table.sc td { border: 1px solid #d8caa6; padding: 5px 2px; }
+table.sc th { background: var(--green); color: var(--cream); font-weight: 700; }
+table.sc td.rowh, table.sc th:first-child { width: 52px; }
+table.sc td.rowh { background: #efe6cf; font-weight: 700; text-align: left; padding-left: 6px; }
+table.sc th:last-child { width: 36px; }
+table.sc td.tot { background: #efe6cf; font-weight: 900; }
+.mark { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-weight: 700; }
+.mark.birdie { border: 1.5px solid var(--birdie); border-radius: 50%; color: var(--birdie); }
+.mark.eagle, .mark.albatross, .mark.ace { border: 1.5px solid var(--eagle); border-radius: 50%; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--eagle); color: var(--eagle); }
+.mark.ace { background: var(--eagle); color: #fff; }
+.mark.bogey { border: 1.5px solid var(--bogey); color: #8a5a10; }
+.mark.double, .mark.lost, .mark.time, .mark.water { border: 1.5px solid var(--lost); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--lost); color: var(--lost); }
+.recap { margin-top: 18px; text-align: left; font-size: 14px; }
+.recap summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.recap ol { margin-top: 8px; padding-left: 22px; }
+.recap li { margin: 4px 0; color: var(--ink-soft); }
+.recap li b { color: var(--ink); }
+.next-course { margin-top: 18px; text-align: center; color: var(--tan-light); font-size: 14px; }
+.next-course b { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--cream); }
+
+/* ── Modal & toast ── */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+.modal .card { max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; }
+.modal .close { position: absolute; top: 12px; right: 12px; background: none; border: none; font-size: 24px; color: var(--ink-soft); }
+#toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--cream); color: var(--ink); padding: 10px 18px; border-radius: 999px; font-weight: 700;
+  transition: all 0.25s ease; pointer-events: none; z-index: 60;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+footer { text-align: center; font-size: 12px; color: var(--tan); opacity: 0.7; padding: 0 18px 24px; }
+
+@media (max-width: 480px) {
+  .card { padding: 18px; }
+  .clock { top: 14px; right: 14px; width: 54px; height: 54px; }
+  .answer-form { flex-direction: column; }
+  .stats { gap: 18px; }
+  table.sc { font-size: 11px; }
+  table.sc td.rowh, table.sc th:first-child { width: 42px; }
+  table.sc th:last-child { width: 30px; }
+  .mark { width: 19px; height: 19px; }
+  .final .big { font-size: 60px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#" id="home-link" aria-label="Deep Rough home">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <ellipse cx="16" cy="27" rx="12" ry="3.2" fill="#2f5a2a"/>
+      <line x1="11" y1="27" x2="11" y2="4" stroke="#ecdaa8" stroke-width="1.8"/>
+      <path d="M11 4 L24 8.5 L11 13 Z" fill="#c03030"/>
+      <circle cx="20" cy="26" r="2" fill="#fbf7ec"/>
+    </svg>
+    <span>Deep Rough</span>
+  </a>
+  <button class="icon-btn" id="help-btn" aria-label="How to play">?</button>
+</header>
+
+<main>
+  <!-- START -->
+  <section id="screen-start">
+    <div class="hero">
+      <h1>Deep Rough</h1>
+      <p class="tag">The golf trivia game where the obscure answer wins.</p>
+    </div>
+    <div class="card course-card">
+      <div class="eyebrow" id="course-date"></div>
+      <h2 id="course-title"></h2>
+      <div class="meta" id="course-meta"></div>
+      <div class="par-strip" id="par-strip"></div>
+      <div class="btn-row" id="start-buttons"></div>
+    </div>
+    <div class="stats" id="stats-start"></div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="screen-play" hidden>
+    <div class="hole-head">
+      <div>
+        <div class="hole-num"><b id="h-num">1</b>of 18</div>
+      </div>
+      <div class="par-badge" id="h-par">Par 4</div>
+      <div class="thru"><b id="h-thru">E</b><span id="h-thru-label">Thru 0</span></div>
+    </div>
+    <div class="dots" id="dots"></div>
+
+    <div class="card prompt-card">
+      <div class="prompt" id="h-prompt"></div>
+      <div class="note" id="h-note"></div>
+      <div class="clock" id="clock">
+        <svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="28"/><circle class="fg" id="clock-fg" cx="32" cy="32" r="28"/></svg>
+        <span id="clock-num">20</span>
+      </div>
+      <form class="answer-form" id="answer-form" autocomplete="off">
+        <input id="answer" type="text" placeholder="Type your answer…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
+        <button class="btn btn-primary" type="submit">Swing</button>
+      </form>
+      <div class="hint" id="hint" aria-live="polite"></div>
+
+      <div class="reveal" id="reveal" hidden></div>
+    </div>
+    <div class="mulligan-chip" id="mulligan-chip"></div>
+  </section>
+
+  <!-- END -->
+  <section id="screen-end" hidden>
+    <div class="card final">
+      <div class="eyebrow" id="f-course"></div>
+      <div class="big" id="f-big"></div>
+      <div class="sub" id="f-sub"></div>
+      <div class="verdict" id="f-verdict"></div>
+      <div class="sc-wrap" id="f-card"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="share-btn">Share scorecard</button>
+        <button class="btn btn-dark" id="practice-btn-end">Practice round</button>
+      </div>
+      <details class="recap" id="f-recap"></details>
+    </div>
+    <div class="stats" id="stats-end"></div>
+    <div class="next-course" id="next-course"></div>
+  </section>
+</main>
+
+<footer>Answers current through the 2025 season · A new 18 every day at midnight</footer>
+
+<div class="modal" id="help" hidden>
+  <div class="card how">
+    <button class="close" id="help-close" aria-label="Close">×</button>
+    <h3>How to play</h3>
+    <ol>
+      <li>Each day brings a new <b>18-hole course</b>. Every hole is a golf trivia prompt with lots of correct answers.</li>
+      <li>You get <b>one answer per hole</b> and <b>20 seconds</b> on the shot clock.</li>
+      <li><b>The more obscure your correct answer, the fewer strokes you take.</b> Lowest score wins, just like real golf.</li>
+      <li>A wrong answer or running out of time is a <b>lost ball</b>. Some tempting wrong answers are <b>water hazards</b>.</li>
+      <li>You get <b>one mulligan</b> per round to retry a hole you missed.</li>
+    </ol>
+    <table class="ladder">
+      <tr><td>Very rare answer</td><td>Par − 2 (Eagle · Ace on a par 3)</td></tr>
+      <tr><td>Rare answer</td><td>Par − 1 (Birdie)</td></tr>
+      <tr><td>Uncommon answer</td><td>Par</td></tr>
+      <tr><td>Common answer</td><td>Par + 1 (Bogey)</td></tr>
+      <tr><td>The answer everyone gives</td><td>Par + 2 (Double)</td></tr>
+      <tr><td>Wrong, hazard or out of time</td><td>Par + 3</td></tr>
+    </table>
+    <p style="margin-top:12px;font-size:14px;color:var(--ink-soft)">Spelling doesn't have to be perfect, and last names work when they're unique. Answers are current through the 2025 season.</p>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   HOLE DATA
+   tiers[0] = the answer everyone gives (par +2) … tiers[4] = very rare (par −2)
+   "Name=alias1,alias2" adds accepted alternate spellings.
+   people:true also accepts unique last names.
+   hazards: tempting wrong answers, with a message.
+   ===================================================================== */
+const HOLES = [
+  /* ───────────── PAR 5s (wide open) ───────────── */
+  { id: 'masters', par: 5, people: true,
+    prompt: 'Name a Masters champion', note: 'Any winner, 1934–2025',
+    tiers: [
+      'Tiger Woods=tiger|Jack Nicklaus=jack,golden bear|Arnold Palmer=arnie|Phil Mickelson=phil,lefty|Scottie Scheffler=scottie|Rory McIlroy=rory',
+      'Gary Player|Seve Ballesteros=seve|Nick Faldo|Jordan Spieth|Bubba Watson=bubba|Sergio Garcia=sergio|Jon Rahm|Tom Watson|Ben Hogan|Dustin Johnson=dj',
+      'Sam Snead|Adam Scott|Hideki Matsuyama=hideki|Patrick Reed|Bernhard Langer|Fred Couples=freddie|Ben Crenshaw|Vijay Singh=vijay|Byron Nelson|Zach Johnson|José María Olazábal=olazabal,ollie,jose olazabal|Gene Sarazen',
+      "Danny Willett|Charl Schwartzel|Trevor Immelman|Ángel Cabrera|Mike Weir|Mark O'Meara|Larry Mize|Sandy Lyle|Ian Woosnam|Craig Stadler=the walrus|Fuzzy Zoeller=fuzzy|Raymond Floyd=ray floyd|Billy Casper",
+      'Horton Smith|Henry Picard|Ralph Guldahl|Jimmy Demaret|Craig Wood|Herman Keiser|Claude Harmon|Cary Middlecoff|Jack Burke Jr.=jack burke,jackie burke|Doug Ford|Art Wall Jr.=art wall|Gay Brewer|Bob Goalby|George Archer|Charles Coody|Tommy Aaron'
+    ],
+    hazards: {
+      'Greg Norman=the shark': 'Three runner-up finishes at Augusta and no green jacket. Splash.',
+      'Ernie Els': 'Runner-up twice, never won at Augusta.',
+      'Lee Trevino': "Trevino won every other major but never the Masters.",
+      'Tom Weiskopf': 'Four Masters runner-ups and no green jacket.',
+      'Johnny Miller': 'Three runner-ups. So close.',
+      'Brooks Koepka': 'Runner-up in 2019 and 2023, never the winner.',
+      'Colin Montgomerie=monty': 'Monty never won a major.'
+    } },
+
+  { id: 'usopen', par: 5, people: true,
+    prompt: 'Name a U.S. Open champion', note: 'Winners from 1970–2025',
+    tiers: [
+      'Tiger Woods=tiger|Jack Nicklaus=jack|Rory McIlroy=rory|Brooks Koepka=brooks|Bryson DeChambeau=bryson|Jordan Spieth',
+      'Dustin Johnson=dj|Jon Rahm|Ernie Els=the big easy|Payne Stewart|Tom Watson|Lee Trevino=supermex|Justin Rose',
+      'Hale Irwin|Curtis Strange|Retief Goosen|Jim Furyk|Johnny Miller|Martin Kaymer|Webb Simpson|Graeme McDowell=gmac|Raymond Floyd|Matt Fitzpatrick|Fuzzy Zoeller=fuzzy|Ángel Cabrera',
+      'Wyndham Clark|Gary Woodland|Lucas Glover|Geoff Ogilvy|Michael Campbell|Corey Pavin|Tom Kite|Lee Janzen|J.J. Spaun|Tony Jacklin|Andy North',
+      'Lou Graham|Jerry Pate|Hubert Green|David Graham|Larry Nelson|Scott Simpson|Steve Jones'
+    ],
+    hazards: {
+      'Phil Mickelson=phil,lefty': 'Six U.S. Open runner-ups. The one that got away.',
+      'Ben Hogan': 'Four U.S. Open wins, all before 1970.',
+      'Arnold Palmer=arnie': 'His 1960 win is before our cutoff.',
+      'Bobby Jones': 'Four wins, all in the 1920s and 1930.',
+      'Colin Montgomerie=monty': 'Runner-up three times, never the champion.',
+      'Sergio Garcia': 'Never won a U.S. Open.'
+    } },
+
+  { id: 'open', par: 5, people: true,
+    prompt: 'Name a winner of The Open Championship', note: 'The British Open, 1970–2025',
+    tiers: [
+      'Tiger Woods=tiger|Jack Nicklaus=jack|Tom Watson|Seve Ballesteros=seve|Rory McIlroy=rory|Scottie Scheffler=scottie|Phil Mickelson=phil|Jordan Spieth',
+      'Nick Faldo|Greg Norman=the shark|Ernie Els|Lee Trevino|Gary Player|Shane Lowry|Collin Morikawa|Xander Schauffele=xander|Cameron Smith|John Daly',
+      "Pádraig Harrington|Henrik Stenson|Zach Johnson|Louis Oosthuizen|Darren Clarke|Francesco Molinari|Johnny Miller|Nick Price|Sandy Lyle|Justin Leonard|Mark O'Meara|David Duval",
+      'Tom Weiskopf|Mark Calcavecchia|Tom Lehman|Stewart Cink|Brian Harman',
+      'Bill Rogers|Ian Baker-Finch|Paul Lawrie|Ben Curtis|Todd Hamilton'
+    ],
+    hazards: {
+      'Jean van de Velde=van de velde': 'Carnoustie 1999: three-shot lead on the 72nd tee. Straight into the burn.',
+      'Colin Montgomerie=monty': 'Monty never won a major.',
+      'Arnold Palmer=arnie': 'His wins came in 1961 and 1962, before our cutoff.',
+      'Ben Hogan': 'His only Open was 1953.',
+      'Sergio Garcia': 'Lost a playoff to Harrington in 2007.'
+    } },
+
+  { id: 'pga', par: 5, people: true,
+    prompt: 'Name a PGA Championship winner', note: 'Winners from 1980–2025',
+    tiers: [
+      'Tiger Woods=tiger|Jack Nicklaus=jack|Rory McIlroy=rory|Brooks Koepka=koepka|Phil Mickelson=phil,lefty|Scottie Scheffler=scottie|Justin Thomas=jt',
+      'Vijay Singh=vijay|John Daly|Xander Schauffele=xander|Collin Morikawa|Jason Day|Pádraig Harrington|Lee Trevino|Payne Stewart|Davis Love III=davis love,dl3',
+      'Martin Kaymer|Keegan Bradley|Nick Price|Raymond Floyd|Y.E. Yang=yong eun yang,ye yang|Jason Dufner|Paul Azinger|Jimmy Walker',
+      'Larry Nelson|Hal Sutton|Hubert Green|Bob Tway|Jeff Sluman|Wayne Grady|Steve Elkington|David Toms|Rich Beem',
+      'Mark Brooks|Shaun Micheel'
+    ],
+    hazards: {
+      'Jordan Spieth': "The one major missing from Spieth's career Grand Slam.",
+      'Tom Watson': 'The PGA was the only major Watson never won.',
+      'Arnold Palmer=arnie': 'Three PGA runner-ups and no win.',
+      'Greg Norman=the shark': 'Lost to Bob Tway in 1986 and to Paul Azinger in a 1993 playoff.'
+    } },
+
+  { id: 'architects', par: 5, people: true,
+    prompt: 'Name a golf course architect', note: 'Anyone known for designing courses',
+    tiers: [
+      'Jack Nicklaus=jack|Pete Dye|Alister MacKenzie|Donald Ross|Tom Fazio|Robert Trent Jones=robert trent jones sr,rtj',
+      'Tom Doak|Bill Coore|Ben Crenshaw|Gil Hanse|A.W. Tillinghast=tillinghast,tilly|Arnold Palmer|Gary Player|Greg Norman|Rees Jones|Tiger Woods=tiger|Old Tom Morris=tom morris',
+      'Charles Blair Macdonald=cb macdonald,charles macdonald|Seth Raynor|Harry Colt|George C. Thomas=george thomas|Robert Trent Jones Jr.=rtj jr,robert trent jones junior|Mike Strantz|David McLay Kidd=david kidd|Alice Dye|Perry Maxwell|Tom Weiskopf|Stanley Thompson|James Braid',
+      'Charles Banks|William Flynn|Hugh Wilson|George Crump|Willie Park Jr.=willie park|Dick Wilson|Kyle Phillips|Martin Hawtree|Martin Ebert|Tom Simpson|Desmond Muirhead|Jay Morrish|Andrew Green|Beau Welling|George Fazio|P.B. Dye=pb dye',
+      'Herbert Fowler|Charles Alison=ch alison,hugh alison|Devereux Emmet|Walter Travis|William Langford|Theodore Moreau|Robert von Hagge|Tom Mackenzie|Rod Whitman|Ed Seay'
+    ],
+    hazards: {
+      'Mike Keiser': 'He built Bandon Dunes as the developer and hired others to design it.',
+      'Bobby Jones': 'He co-founded Augusta National, but MacKenzie designed it.',
+      'Clifford Roberts': 'Augusta chairman, not the designer.'
+    } },
+
+  { id: 'brands', par: 5,
+    prompt: 'Name a golf equipment brand', note: 'Clubs, balls, putters, grips, shoes, rangefinders',
+    tiers: [
+      'Titleist|Callaway|TaylorMade=taylor made|Ping|Nike',
+      'Cobra|Mizuno|Srixon|Cleveland|Wilson|Bridgestone|PXG=parsons xtreme golf|Odyssey|Scotty Cameron=cameron|FootJoy=foot joy,fj',
+      'Vokey|Honma|Ben Hogan=hogan|Top Flite=top-flite,topflite|Pinnacle|Bettinardi|Adams|Tour Edge|Miura|Adidas|Golf Pride|Bushnell',
+      'MacGregor|Spalding|Dunlop|Maxfli|Lamkin|Sun Mountain|Volvik|Vice|Kirkland=kirkland signature|Snell|Evnroll|L.A.B. Golf=lab golf,lab|Toulon|Sub 70=sub70|Garmin|Ecco',
+      'Lynx|Ram|PowerBilt|Yonex|Epon|Fourteen|Wishon|Hippo'
+    ],
+    hazards: {
+      'Rolex': 'They sponsor everything and make no golf equipment.',
+      'Mercedes': 'A sponsor, not an equipment maker.'
+    } },
+
+  /* ───────────── PAR 4s ───────────── */
+  { id: 'rydercaptains', par: 4, people: true,
+    prompt: 'Name a Ryder Cup captain', note: 'Either side, 1979–2025',
+    tiers: [
+      'Jack Nicklaus=jack|Tom Watson|Seve Ballesteros=seve|Nick Faldo|Davis Love III=davis love|Luke Donald',
+      'Paul Azinger=zinger|Darren Clarke|Pádraig Harrington|Colin Montgomerie=monty|Zach Johnson|Jim Furyk|Lee Trevino|Keegan Bradley|Tony Jacklin|Ben Crenshaw|Bernhard Langer|José María Olazábal=olazabal,ollie',
+      'Steve Stricker|Thomas Bjørn|Ian Woosnam|Hal Sutton|Tom Lehman|Corey Pavin|Paul McGinley|Raymond Floyd|Tom Kite|Curtis Strange|Sam Torrance',
+      'Lanny Wadkins|Billy Casper|Bernard Gallacher|Mark James|Dave Stockton',
+      'Dave Marr|John Jacobs'
+    ],
+    hazards: {
+      'Tiger Woods=tiger': 'He captained the Presidents Cup in 2019, never the Ryder Cup.',
+      'Phil Mickelson=phil': 'A vice-captain in 2021, never the captain.',
+      'Henrik Stenson': 'Named captain for 2023, then removed after joining LIV.',
+      'Fred Couples=freddie': 'Presidents Cup captain, not Ryder Cup.'
+    } },
+
+  { id: 'openvenues', par: 4,
+    prompt: 'Name a course that has hosted The Open', note: 'Any Open Championship venue, ever',
+    tiers: [
+      'St Andrews=st andrews old course,old course,the old course|Carnoustie|Royal Troon=troon|Royal Birkdale=birkdale',
+      "Muirfield|Turnberry=trump turnberry,turnberry ailsa|Royal Portrush=portrush|Royal Liverpool=hoylake|Royal St George's=st georges,sandwich|Royal Lytham & St Annes=lytham,royal lytham",
+      'Prestwick',
+      'Musselburgh',
+      "Royal Cinque Ports=deal,cinque ports|Prince's=princes"
+    ],
+    hazards: {
+      'Muirfield Village': "That's Jack's course in Ohio. You want the one in Scotland.",
+      'Gleneagles': 'It hosted the 2014 Ryder Cup but never The Open.',
+      'Royal County Down': 'One of the best courses in the world, but never an Open venue.',
+      'Ballybunion': 'A great links that has never hosted The Open.',
+      'Augusta National=augusta': 'Wrong major and wrong side of the Atlantic.',
+      'Kingsbarns': 'It has hosted Women\'s Opens, but never The Open.'
+    } },
+
+  { id: 'usopenvenues', par: 4,
+    prompt: 'Name a U.S. Open host course', note: 'Venues from 1990–2025',
+    tiers: [
+      'Pebble Beach=pebble|Pinehurst No. 2=pinehurst,pinehurst no 2,pinehurst 2|Oakmont|Shinnecock Hills=shinnecock|Winged Foot',
+      'Torrey Pines=torrey|Bethpage Black=bethpage|Olympic Club=olympic|Merion|Congressional',
+      'Chambers Bay|Erin Hills|The Country Club=brookline,country club|Southern Hills|Los Angeles Country Club=lacc,la country club',
+      'Oakland Hills|Baltusrol|Hazeltine=hazeltine national|Medinah',
+      'Olympia Fields'
+    ],
+    hazards: {
+      'Augusta National=augusta': 'That\'s the Masters, which is always at Augusta.',
+      'TPC Sawgrass=sawgrass': 'The Players is held there, not the U.S. Open.',
+      'Valhalla': 'It hosts the PGA Championship, not the U.S. Open.',
+      'Whistling Straits': 'It has hosted PGAs and a Ryder Cup, never a U.S. Open.',
+      'Muirfield Village': "Home of the Memorial. It has never hosted a U.S. Open."
+    } },
+
+  { id: 'fedex', par: 4, people: true,
+    prompt: 'Name a FedEx Cup champion', note: 'Season champions, 2007–2025',
+    tiers: [
+      'Tiger Woods=tiger|Rory McIlroy=rory|Scottie Scheffler=scottie',
+      'Jordan Spieth|Justin Thomas=jt|Dustin Johnson=dj|Justin Rose|Vijay Singh=vijay|Tommy Fleetwood|Patrick Cantlay',
+      'Jim Furyk|Henrik Stenson|Viktor Hovland|Brandt Snedeker=sneds',
+      'Billy Horschel|Bill Haas',
+      ''
+    ],
+    hazards: {
+      'Phil Mickelson=phil': 'Phil never won the FedEx Cup.',
+      'Brooks Koepka': 'He never won the FedEx Cup.',
+      'Jon Rahm': 'He never won the FedEx Cup.'
+    } },
+
+  { id: 'olympics', par: 4, people: true,
+    prompt: 'Name an Olympic golf medalist', note: 'Men or women, 2016–2024',
+    tiers: [
+      'Justin Rose|Xander Schauffele=xander|Scottie Scheffler=scottie|Lydia Ko|Nelly Korda',
+      'Tommy Fleetwood|Hideki Matsuyama=hideki|Henrik Stenson|Matt Kuchar|Inbee Park',
+      'Rory Sabbatini|Shanshan Feng=feng shanshan',
+      'C.T. Pan=ct pan,pan cheng tsung|Mone Inami|Esther Henseleit',
+      'Lin Xiyu=xiyu lin,lin'
+    ],
+    hazards: {
+      'Rory McIlroy=rory': 'He finished fourth in 2020 and 2024 without a medal.',
+      'Jon Rahm': 'He led in Paris in 2024 but faded out of the medals.',
+      'Collin Morikawa': 'He was in the seven-man bronze playoff in 2020 but lost to C.T. Pan.'
+    } },
+
+  { id: 'countries', par: 4,
+    prompt: "Name a country with a men's major champion", note: 'Where the champion is from',
+    tiers: [
+      'United States=usa,us,america,united states of america|Scotland|England|Australia|South Africa|Spain',
+      'Northern Ireland|Ireland=republic of ireland|Germany|Argentina|Japan|Sweden|Wales',
+      'Fiji|Canada|Zimbabwe|Italy|New Zealand|South Korea=korea',
+      'France',
+      'Jersey'
+    ],
+    clarify: { 'great britain': 'Be more specific: England, Scotland, Wales…?', 'uk': 'Be more specific: England, Scotland, Wales…?', 'united kingdom': 'Be more specific: England, Scotland, Wales…?' },
+    hazards: {
+      'Denmark': 'Thomas Bjørn came close at the 2003 Open, but Denmark has no men\'s major winner yet.',
+      'Norway': 'Viktor Hovland has no major win yet.',
+      'Belgium': 'Not yet.',
+      'China': 'China has a women\'s major champion, but no men\'s one yet.',
+      'India': 'Not yet.',
+      'Mexico': 'Not yet.'
+    } },
+
+  { id: 'clubs', par: 4,
+    prompt: 'Name a type of golf club', note: 'Modern or old-fashioned names both count',
+    tiers: [
+      'Driver|Putter|Iron=1 iron,2 iron,3 iron,4 iron,5 iron,6 iron,7 iron,8 iron,9 iron,seven iron,five iron,nine iron|Wedge',
+      'Fairway wood=wood,3 wood,5 wood,7 wood,three wood,five wood|Sand wedge|Pitching wedge|Hybrid=rescue|Lob wedge',
+      'Gap wedge=approach wedge,utility wedge|Driving iron=utility iron|Chipper',
+      'Mashie|Niblick|Brassie|Spoon',
+      'Cleek|Baffy|Jigger|Mashie niblick'
+    ],
+    hazards: {
+      'Tee': 'It holds the ball. It doesn\'t hit it.',
+      'Golf cart=cart': 'Nice ride, but not a club.',
+      'Caddie=caddy': 'They carry the clubs.'
+    } },
+
+  { id: 'players', par: 4, people: true,
+    prompt: 'Name a Players Championship winner', note: 'Winners from 2000–2025',
+    tiers: [
+      'Tiger Woods=tiger|Rory McIlroy=rory|Scottie Scheffler=scottie',
+      'Phil Mickelson=phil|Sergio Garcia=sergio|Rickie Fowler|Jason Day|Justin Thomas=jt|Cameron Smith|Adam Scott',
+      'Henrik Stenson|Martin Kaymer|Matt Kuchar|Webb Simpson|Davis Love III=davis love|K.J. Choi=kj choi',
+      'Si Woo Kim|Hal Sutton|Fred Funk|Tim Clark|Stephen Ames',
+      'Craig Perks'
+    ],
+    hazards: {
+      'Jack Nicklaus=jack': 'He won three Players titles, all in the 1970s.',
+      'Jordan Spieth': 'He has never won at Sawgrass.',
+      'Brooks Koepka': 'He has never won at Sawgrass.',
+      'Jon Rahm': 'He has never won at Sawgrass.'
+    } },
+
+  { id: 'worldno1', par: 4, people: true,
+    prompt: 'Name a golfer who has been World No. 1', note: 'Official World Golf Ranking, 1986–2025',
+    tiers: [
+      'Tiger Woods=tiger|Rory McIlroy=rory|Scottie Scheffler=scottie|Greg Norman=the shark|Dustin Johnson=dj',
+      'Nick Faldo|Seve Ballesteros=seve|Jordan Spieth|Jason Day|Jon Rahm|Brooks Koepka|Vijay Singh=vijay|Ernie Els|Adam Scott',
+      'Justin Thomas=jt|Justin Rose|Luke Donald|Lee Westwood|Fred Couples=freddie|David Duval|Bernhard Langer|Nick Price|Martin Kaymer',
+      'Ian Woosnam',
+      'Tom Lehman'
+    ],
+    hazards: {
+      'Phil Mickelson=phil,lefty': 'He never reached No. 1. Tiger was always in the way.',
+      'Jack Nicklaus=jack': 'The rankings only started in 1986.',
+      'Xander Schauffele=xander': 'His best was No. 2.',
+      'Sergio Garcia': 'He got as high as No. 2.',
+      'Collin Morikawa': 'His best was No. 2.'
+    } },
+
+  { id: 'movies', par: 4,
+    prompt: 'Name a movie about golf', note: 'Feature films, comedies to biopics',
+    tiers: [
+      'Caddyshack|Happy Gilmore|Tin Cup',
+      'The Legend of Bagger Vance=bagger vance|The Greatest Game Ever Played=greatest game ever played|Happy Gilmore 2',
+      "Caddyshack II=caddyshack 2|Bobby Jones: Stroke of Genius=stroke of genius,bobby jones stroke of genius|The Phantom of the Open=phantom of the open|Who's Your Caddy?",
+      "Seve=seve the movie|Tommy's Honour=tommys honor|Follow the Sun|Pat and Mike|The Caddy|Dead Solid Perfect",
+      'Banning'
+    ],
+    hazards: {
+      'Full Swing': "That's a Netflix docuseries, not a movie.",
+      'Goldfinger': 'It has a great golf scene, but it\'s a Bond film.'
+    } },
+
+  /* ───────────── PAR 3s (narrow) ───────────── */
+  { id: 'grandslam', par: 3, people: true,
+    prompt: 'Name a career Grand Slam winner', note: 'All four modern men\'s majors',
+    tiers: [
+      'Tiger Woods=tiger|Jack Nicklaus=jack',
+      'Rory McIlroy=rory|Gary Player',
+      '',
+      'Ben Hogan',
+      'Gene Sarazen'
+    ],
+    hazards: {
+      'Phil Mickelson=phil,lefty': 'He never won the U.S. Open.',
+      'Arnold Palmer=arnie': 'He never won the PGA.',
+      'Tom Watson': 'He never won the PGA.',
+      'Jordan Spieth': 'He still needs the PGA.',
+      'Sam Snead': 'He never won the U.S. Open.',
+      'Lee Trevino': 'He never won the Masters.',
+      'Scottie Scheffler=scottie': 'Through 2025 he still needed the U.S. Open.',
+      'Brooks Koepka': 'He has never won the Masters or The Open.'
+    } },
+
+  { id: 'lefties', par: 3, people: true,
+    prompt: 'Name a left-handed men\'s major winner', note: 'Plays golf left-handed',
+    tiers: [
+      'Phil Mickelson=phil,lefty',
+      'Bubba Watson=bubba',
+      'Mike Weir',
+      'Brian Harman',
+      'Bob Charles'
+    ],
+    hazards: {
+      'Ben Hogan': 'A natural lefty who played right-handed.',
+      'Steve Flesch': 'A lefty, but he never won a major.'
+    } },
+
+  { id: 'augusta', par: 3,
+    prompt: 'Name a hole at Augusta National', note: 'By its plant name',
+    tiers: [
+      'Azalea|Golden Bell|Tea Olive',
+      'Magnolia|Redbud|Holly|Camellia|White Dogwood',
+      'Firethorn|Pink Dogwood|Juniper|Yellow Jasmine',
+      'Flowering Peach|Carolina Cherry|Nandina|Chinese Fir',
+      'Flowering Crab Apple=crab apple,flowering crabapple,crabapple|Pampas'
+    ],
+    clarify: { 'dogwood': 'Pink or white?' },
+    hazards: {
+      'Amen Corner': "That's holes 11 to 13, not one hole.",
+      "Rae's Creek=raes creek": "That's the water, not a hole.",
+      'Eisenhower Tree=ike tree,ikes tree': 'A tree on the 17th, removed in 2014.'
+    } },
+
+  { id: 'masters3', par: 3, people: true,
+    prompt: 'Name a three-time (or more) Masters champion', note: 'Three or more green jackets, through 2025',
+    tiers: [
+      'Jack Nicklaus=jack|Tiger Woods=tiger',
+      'Arnold Palmer=arnie|Phil Mickelson=phil,lefty|Gary Player',
+      'Nick Faldo',
+      'Sam Snead',
+      'Jimmy Demaret'
+    ],
+    hazards: {
+      'Seve Ballesteros=seve': 'Two green jackets.',
+      'Tom Watson': 'Two green jackets.',
+      'Scottie Scheffler=scottie': 'Two through 2025.',
+      'Ben Hogan': 'Two green jackets.',
+      'Bubba Watson=bubba': 'Two green jackets.',
+      'Bernhard Langer': 'Two green jackets.',
+      'Ben Crenshaw': 'Two green jackets.',
+      'José María Olazábal=olazabal': 'Two green jackets.',
+      'Byron Nelson': 'Two green jackets.',
+      'Horton Smith': 'Two green jackets.'
+    } },
+
+  { id: 'sevenmajors', par: 3, people: true,
+    prompt: 'Name a golfer with 7+ men\'s major wins', note: 'Professional majors, through 2025',
+    tiers: [
+      'Jack Nicklaus=jack|Tiger Woods=tiger',
+      'Ben Hogan|Gary Player|Arnold Palmer=arnie|Tom Watson',
+      'Sam Snead|Bobby Jones',
+      'Walter Hagen|Gene Sarazen',
+      'Harry Vardon'
+    ],
+    hazards: {
+      'Phil Mickelson=phil,lefty': 'Six majors, one short.',
+      'Nick Faldo': 'Six majors.',
+      'Lee Trevino': 'Six majors.',
+      'Seve Ballesteros=seve': 'Five majors.',
+      'Rory McIlroy=rory': 'Five through 2025.',
+      'Brooks Koepka': 'Five majors.',
+      'Byron Nelson': 'Five majors.',
+      'Peter Thomson': 'Five Open titles.'
+    } },
+
+  { id: 'sameyear', par: 3, people: true,
+    prompt: 'Name a golfer who won the U.S. Open and The Open in the same year', note: 'Both titles in one season',
+    tiers: [
+      'Tiger Woods=tiger',
+      'Ben Hogan|Tom Watson',
+      'Lee Trevino',
+      'Bobby Jones',
+      'Gene Sarazen'
+    ],
+    hazards: {
+      'Jack Nicklaus=jack': 'He won both titles, but never in the same year.',
+      'Scottie Scheffler=scottie': 'In 2025 he won the PGA and The Open, not the U.S. Open.',
+      'Rory McIlroy=rory': 'In 2014 he won The Open and the PGA.',
+      'Arnold Palmer=arnie': 'He never won both in the same year.'
+    } },
+
+  { id: 'ryderhosts', par: 3,
+    prompt: 'Name a country that has hosted the Ryder Cup', note: 'Through 2025',
+    tiers: [
+      'United States=usa,us,america,united states of america|England',
+      'Scotland|Wales',
+      'Ireland=republic of ireland|Spain',
+      'France',
+      'Italy'
+    ],
+    clarify: { 'great britain': 'Be more specific: England, Scotland or Wales?', 'uk': 'Be more specific: England, Scotland or Wales?', 'united kingdom': 'Be more specific: England, Scotland or Wales?' },
+    hazards: {
+      'Germany': 'Germany bid for 2018 and lost to France.',
+      'Northern Ireland': 'Not yet.',
+      'Sweden': 'Not yet.',
+      'Japan': 'Not yet.'
+    } },
+
+  { id: 'scoring', par: 3,
+    prompt: 'Name a golf scoring term', note: 'Names for a score on a hole',
+    tiers: [
+      'Birdie|Par|Bogey|Eagle',
+      'Hole in one=hole in 1,ace|Double bogey=double|Albatross=double eagle',
+      'Triple bogey=triple',
+      'Quadruple bogey=quad,quadruple,quad bogey|Snowman',
+      'Condor'
+    ],
+    hazards: {
+      'Mulligan': "That's a do-over, not a score.",
+      'Gimme': "That's a conceded putt, not a score.",
+      'Fore': "That's a warning shout."
+    } },
+
+  { id: 'olympichosts', par: 3,
+    prompt: 'Name a country that has hosted Olympic golf', note: 'Men\'s or women\'s events, ever',
+    tiers: [
+      'France|Japan',
+      'Brazil',
+      '',
+      'United States=usa,us,america,united states of america',
+      ''
+    ],
+    hazards: {
+      'England=great britain,uk,united kingdom': 'Golf was planned for London 1908, but the event was cancelled.',
+      'China': 'Golf was not on the Beijing 2008 program.',
+      'Australia': 'Golf was not part of Sydney 2000.',
+      'Greece': 'Golf was not part of Athens 2004.'
+    } }
+];
+
+/* =====================================================================
+   MATCHING
+   ===================================================================== */
+const SUFFIX = new Set(['jr', 'sr', 'ii', 'iii', 'iv']);
+const RARITY_WORDS = ['the most common answer', 'a common answer', 'an uncommon answer', 'a rare find', 'a deep-rough gem'];
+
+function norm(s) {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/&/g, ' and ')
+    .replace(/['’.]/g, '').replace(/\bsaint\b/g, 'st')
+    .replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+}
+
+function lev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 99;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+function lastNameOf(name) {
+  const toks = norm(name).split(' ').filter(t => !SUFFIX.has(t));
+  return toks.length > 1 ? toks[toks.length - 1] : null;
+}
+
+function buildIndex(h) {
+  if (h._idx) return h._idx;
+  const entries = [], exact = new Map(), clarify = new Map(), hazards = new Map();
+  const lastMap = new Map();
+  h.tiers.forEach((str, tier) => {
+    if (!str) return;
+    str.split('|').forEach(raw => {
+      const [name, al] = raw.split('=');
+      const e = { name: name.trim(), tier };
+      entries.push(e);
+      const keys = [norm(name)].concat(al ? al.split(',').map(norm) : []);
+      keys.forEach(k => exact.set(k, e));
+      if (h.people) {
+        const ln = lastNameOf(name);
+        if (ln) { if (!lastMap.has(ln)) lastMap.set(ln, new Set()); lastMap.get(ln).add(e); }
+      }
+    });
+  });
+  Object.entries(h.clarify || {}).forEach(([k, v]) => clarify.set(norm(k), v));
+  for (const [ln, set] of lastMap) {
+    if (exact.has(ln)) continue;
+    if (set.size === 1) exact.set(ln, [...set][0]);
+    else clarify.set(ln, `Which ${ln.charAt(0).toUpperCase() + ln.slice(1)}? Add a first name.`);
+  }
+  Object.entries(h.hazards || {}).forEach(([raw, msg]) => {
+    const [name, al] = raw.split('=');
+    const hz = { name: name.trim(), msg };
+    [norm(name)].concat(al ? al.split(',').map(norm) : []).forEach(k => { if (!exact.has(k)) hazards.set(k, hz); });
+    if (h.people) {
+      const ln = lastNameOf(name);
+      if (ln && !exact.has(ln) && !clarify.has(ln) && !hazards.has(ln)) hazards.set(ln, hz);
+    }
+  });
+  h._idx = { entries, exact, clarify, hazards };
+  return h._idx;
+}
+
+function matchAnswer(h, input) {
+  const idx = buildIndex(h);
+  const k = norm(input);
+  if (!k) return { kind: 'empty' };
+  if (idx.exact.has(k)) return { kind: 'hit', entry: idx.exact.get(k) };
+  if (idx.hazards.has(k)) return { kind: 'hazard', hazard: idx.hazards.get(k) };
+  if (idx.clarify.has(k)) return { kind: 'clarify', msg: idx.clarify.get(k) };
+  const thr = k.length < 5 ? 0 : k.length < 9 ? 1 : 2;
+  if (thr > 0) {
+    let best = null, bestD = 99;
+    for (const [key, e] of idx.exact) { const d = lev(k, key); if (d < bestD) { bestD = d; best = { kind: 'hit', entry: e }; } }
+    for (const [key, hz] of idx.hazards) { const d = lev(k, key); if (d < bestD) { bestD = d; best = { kind: 'hazard', hazard: hz }; } }
+    if (best && bestD <= thr) return best;
+  }
+  return { kind: 'miss' };
+}
+
+/* =====================================================================
+   SCORING
+   ===================================================================== */
+const TIER_DELTA = [2, 1, 0, -1, -2];
+const FAIL_DELTA = 3;
+const CLOCK_SECS = 20;
+const MULLIGAN_SECS = 12;
+
+function resultInfo(par, strokes, failKind) {
+  if (failKind === 'water') return { cls: 'water', label: 'Water Hazard', emoji: '💧' };
+  if (failKind === 'time') return { cls: 'time', label: 'Out of Time', emoji: '🟥' };
+  if (failKind === 'lost') return { cls: 'lost', label: 'Lost Ball', emoji: '🟥' };
+  const d = strokes - par;
+  if (strokes === 1) return { cls: 'ace', label: 'Hole in One!', emoji: '🏆' };
+  if (d <= -3) return { cls: 'albatross', label: 'Albatross', emoji: '💎' };
+  if (d === -2) return { cls: 'eagle', label: 'Eagle', emoji: '🦅' };
+  if (d === -1) return { cls: 'birdie', label: 'Birdie', emoji: '🐦' };
+  if (d === 0) return { cls: 'par', label: 'Par', emoji: '🟩' };
+  if (d === 1) return { cls: 'bogey', label: 'Bogey', emoji: '🟨' };
+  return { cls: 'double', label: 'Double Bogey', emoji: '🟧' };
+}
+
+const QUIPS = {
+  ace: ['Nobody saw that coming. Into the cup!', 'Buy the clubhouse a round.', 'Pure deep-rough genius.'],
+  eagle: ['Way off the beaten path, and it paid off.', 'A real collector\'s item of an answer.', 'That one came out of the deep rough.'],
+  birdie: ['Nicely done. Not many people go there.', 'A sharp read of the green.', 'A rare one. Well struck.'],
+  par: ['Solid. Fairway, green, two putts.', 'Respectable. Nobody complains about par.', 'Middle of the fairway.'],
+  bogey: ['Correct, but plenty of people said it.', 'A popular answer costs you a stroke.', 'Safe play, small price.'],
+  double: ['Right answer, but the crowd got there first.', 'Correct, and also what everyone said.', 'The obvious answer costs you here.'],
+  lost: ['Into the trees. That one\'s gone.', 'Nobody will find that one.', 'Reload.'],
+  time: ['Slow play penalty. The marshal is not happy.', 'The clock beat you.', 'Pace of play, please.'],
+  water: ['Splash. That was the tempting wrong answer.', 'Right into the water.', 'Splash.']
+};
+const pick = (arr, rnd = Math.random) => arr[Math.floor(rnd() * arr.length)];
+
+/* =====================================================================
+   DAILY COURSE GENERATION
+   ===================================================================== */
+const EPOCH = Date.UTC(2026, 11, 20); // Course #1
+
+function todayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function courseNumber(d = new Date()) {
+  return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 86400000) + 1;
+}
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildCourse(seed) {
+  const rnd = mulberry32(hashStr(String(seed)));
+  const byPar = p => shuffle(HOLES.filter(h => h.par === p), rnd);
+  const [n3, n5] = pick([[4, 4], [5, 4], [4, 5], [5, 5]], rnd);
+  const n4 = 18 - n3 - n5;
+  const chosen = byPar(3).slice(0, n3).concat(byPar(5).slice(0, n5), byPar(4).slice(0, n4));
+  const order = shuffle(chosen, rnd);
+  // Open each nine with a par 4, like a real course
+  [0, 9].forEach(start => {
+    if (order[start].par !== 4) {
+      const j = order.findIndex((h, i) => i > start && h.par === 4 && i !== 9);
+      if (j > -1) [order[start], order[j]] = [order[j], order[start]];
+    }
+  });
+  return order.map(h => h.id);
+}
+
+const holeById = id => HOLES.find(h => h.id === id);
+
+/* =====================================================================
+   STATE & STORAGE
+   ===================================================================== */
+const LS_ROUND = 'deeprough-round';
+const LS_STATS = 'deeprough-stats';
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let round = null;      // current round
+let hole = null;       // current hole object
+let timer = null, deadline = 0, clockTotal = CLOCK_SECS;
+let awaitingMulligan = false;
+
+function newRound(mode) {
+  const key = todayKey();
+  const seed = mode === 'daily' ? key : 'practice-' + Date.now();
+  return { mode, key, num: courseNumber(), holes: buildCourse(seed), results: [], mulliganUsed: false, started: -1 };
+}
+function saveRound() { if (round && round.mode === 'daily') store.set(LS_ROUND, round); }
+function loadTodayRound() {
+  const r = store.get(LS_ROUND, null);
+  return r && r.key === todayKey() ? r : null;
+}
+const coursePar = r => r.holes.reduce((s, id) => s + holeById(id).par, 0);
+const totalStrokes = r => r.results.reduce((s, x) => s + x.strokes, 0);
+const parSoFar = r => r.results.reduce((s, x, i) => s + holeById(r.holes[i]).par, 0);
+function fmtToPar(n) { return n === 0 ? 'E' : n > 0 ? '+' + n : '−' + Math.abs(n); }
+
+/* =====================================================================
+   UI HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function show(screen) {
+  ['start', 'play', 'end'].forEach(s => $('screen-' + s).hidden = s !== screen);
+  window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+function renderStats(el) {
+  const s = store.get(LS_STATS, { played: 0, best: null, streak: 0, last: null });
+  el.innerHTML = `
+    <div><b>${s.played}</b><small>Rounds</small></div>
+    <div><b>${s.best == null ? '–' : fmtToPar(s.best)}</b><small>Best</small></div>
+    <div><b>${s.streak}</b><small>Streak</small></div>`;
+}
+
+/* =====================================================================
+   START SCREEN
+   ===================================================================== */
+function renderStart() {
+  const today = new Date();
+  const existing = loadTodayRound();
+  const preview = existing || newRound('daily');
+  $('course-date').textContent = today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  $('course-title').textContent = `Course #${preview.num}`;
+  $('course-meta').textContent = `18 holes · Par ${coursePar(preview)}`;
+  $('par-strip').innerHTML = preview.holes.map((id, i) =>
+    `<span class="${existing && i < existing.results.length ? 'done' : ''}" title="Hole ${i + 1}">${holeById(id).par}</span>`).join('');
+
+  const btns = $('start-buttons');
+  if (existing && existing.results.length === 18) {
+    btns.innerHTML = `<button class="btn btn-primary" id="b-view">View today's scorecard</button>
+                      <button class="btn btn-dark" id="b-practice">Practice round</button>`;
+    $('b-view').onclick = () => { round = existing; renderEnd(); };
+  } else if (existing && (existing.results.length > 0 || existing.started >= 0)) {
+    btns.innerHTML = `<button class="btn btn-primary" id="b-go">Continue round</button>
+                      <button class="btn btn-dark" id="b-practice">Practice round</button>`;
+    $('b-go').onclick = () => startRound(existing);
+  } else {
+    btns.innerHTML = `<button class="btn btn-primary" id="b-go">Tee off</button>
+                      <button class="btn btn-dark" id="b-practice">Practice round</button>`;
+    $('b-go').onclick = () => startRound(existing || newRound('daily'));
+  }
+  $('b-practice').onclick = () => startRound(newRound('practice'));
+  renderStats($('stats-start'));
+  show('start');
+}
+
+/* =====================================================================
+   PLAY
+   ===================================================================== */
+function startRound(r) {
+  round = r;
+  // Refreshing mid-hole counts as running out of time
+  if (round.started === round.results.length && round.results.length < 18) {
+    const h = holeById(round.holes[round.started]);
+    round.results.push({ answer: '', strokes: h.par + FAIL_DELTA, fail: 'time' });
+    saveRound();
+  }
+  if (round.results.length >= 18) return finishRound();
+  playHole();
+}
+
+function playHole(isMulligan = false) {
+  const i = round.results.length;
+  hole = holeById(round.holes[i]);
+  round.started = i; saveRound();
+  awaitingMulligan = false;
+
+  $('h-num').textContent = i + 1;
+  $('h-par').textContent = 'Par ' + hole.par;
+  $('h-thru').textContent = fmtToPar(totalStrokes(round) - parSoFar(round));
+  $('h-thru-label').textContent = (round.mode === 'practice' ? 'Practice · ' : '') + 'Thru ' + i;
+  $('dots').innerHTML = round.holes.map((id, j) => {
+    if (j < round.results.length) {
+      const r = round.results[j];
+      return `<i class="r-${resultInfo(holeById(id).par, r.strokes, r.fail).cls}"></i>`;
+    }
+    return `<i class="${j === i ? 'cur' : ''}"></i>`;
+  }).join('');
+  $('h-prompt').textContent = hole.prompt;
+  $('h-note').textContent = hole.note || '';
+  $('hint').textContent = isMulligan ? 'Mulligan! Have another go.' : '';
+  $('hint').className = 'hint';
+  $('reveal').hidden = true;
+  $('answer-form').hidden = false;
+  $('clock').hidden = false;
+  const input = $('answer');
+  input.value = ''; input.disabled = false;
+  $('mulligan-chip').textContent = round.mulliganUsed ? 'Mulligan used' : '1 mulligan left';
+  show('play');
+  input.focus();
+  startClock(isMulligan ? MULLIGAN_SECS : CLOCK_SECS);
+}
+
+function startClock(secs) {
+  clearInterval(timer);
+  clockTotal = secs;
+  deadline = performance.now() + secs * 1000;
+  const fg = $('clock-fg'), C = 2 * Math.PI * 28;
+  fg.style.strokeDasharray = C;
+  const tick = () => {
+    const left = Math.max(0, deadline - performance.now()) / 1000;
+    $('clock-num').textContent = Math.ceil(left);
+    fg.style.strokeDashoffset = C * (1 - left / clockTotal);
+    $('clock').classList.toggle('low', left <= 5);
+    if (left <= 0) { clearInterval(timer); resolveHole({ kind: 'time' }, ''); }
+  };
+  tick();
+  timer = setInterval(tick, 100);
+}
+
+$('answer-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('answer');
+  if (input.disabled) return;
+  const val = input.value;
+  const m = matchAnswer(hole, val);
+  if (m.kind === 'empty') return;
+  if (m.kind === 'clarify') {
+    $('hint').textContent = m.msg; $('hint').className = 'hint warn';
+    input.select();
+    return;
+  }
+  resolveHole(m, val);
+});
+
+function resolveHole(m, rawAnswer) {
+  clearInterval(timer);
+  $('answer').disabled = true;
+  let res;
+  if (m.kind === 'hit') {
+    res = { answer: m.entry.name, strokes: Math.max(1, hole.par + TIER_DELTA[m.entry.tier]), tier: m.entry.tier };
+  } else {
+    const fail = m.kind === 'hazard' ? 'water' : m.kind === 'time' ? 'time' : 'lost';
+    res = { answer: m.kind === 'hazard' ? m.hazard.name : rawAnswer.trim(), strokes: hole.par + FAIL_DELTA, fail, msg: m.hazard?.msg };
+  }
+
+  if (res.fail && !round.mulliganUsed) {
+    awaitingMulligan = true;
+    renderReveal(res, true);
+  } else {
+    commitResult(res);
+  }
+}
+
+function commitResult(res) {
+  awaitingMulligan = false;
+  round.results.push(res);
+  saveRound();
+  renderReveal(res, false);
+}
+
+function renderReveal(res, offerMulligan) {
+  $('answer-form').hidden = true;
+  $('clock').hidden = true;
+  $('hint').textContent = '';
+  const info = resultInfo(hole.par, res.strokes, res.fail);
+  const idx = buildIndex(hole);
+  const said = res.fail === 'time'
+    ? (res.answer ? `You were typing “${esc(res.answer)}”` : 'No answer')
+    : res.fail === 'lost' ? `“${esc(res.answer)}” isn't on our list`
+    : res.fail === 'water' ? `<b>${esc(res.answer)}</b>: ${esc(res.msg)}`
+    : `<b>${esc(res.answer)}</b> was ${RARITY_WORDS[res.tier]}`;
+
+  let html = `<div class="result-badge ${info.cls}">${info.label}</div>
+    <div class="strokes">${res.strokes} stroke${res.strokes === 1 ? '' : 's'} on a par ${hole.par}</div>
+    <div class="said">${said}</div>
+    <div class="quip">${esc(pick(QUIPS[info.cls === 'albatross' ? 'eagle' : info.cls] || QUIPS.par))}</div>`;
+
+  if (offerMulligan) {
+    html += `<div class="btn-row">
+      <button class="btn btn-primary" id="b-mull">Take your mulligan</button>
+      <button class="btn btn-dark" id="b-accept">Take the ${hole.par + FAIL_DELTA}</button></div>`;
+  } else {
+    const rare = idx.entries.filter(e => e.tier >= 3).map(e => e.name);
+    const common = idx.entries.filter(e => e.tier === 0).map(e => e.name);
+    const rareShow = shuffle(rare, Math.random).slice(0, 4);
+    html += `<div class="peek">
+      <div><span class="label">Deep-rough answers</span>${rareShow.map(esc).join(' · ') || '—'}</div>
+      <div><span class="label">What everyone says</span>${common.slice(0, 4).map(esc).join(' · ')}</div>
+      <div><span class="label">Valid answers on this hole</span>${idx.entries.length}</div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" id="b-next">${round.results.length === 18 ? 'See your scorecard' : 'Next hole →'}</button></div>`;
+  }
+  const rv = $('reveal');
+  rv.innerHTML = html; rv.hidden = false;
+
+  if (offerMulligan) {
+    $('b-mull').onclick = () => { round.mulliganUsed = true; saveRound(); playHole(true); };
+    $('b-accept').onclick = () => commitResult(res);
+    $('b-mull').focus();
+  } else {
+    $('b-next').onclick = nextHole;
+    $('b-next').focus();
+    // Update the header to include this hole
+    $('h-thru').textContent = fmtToPar(totalStrokes(round) - parSoFar(round));
+    $('h-thru-label').textContent = (round.mode === 'practice' ? 'Practice · ' : '') + 'Thru ' + round.results.length;
+    const dots = $('dots').children;
+    dots[round.results.length - 1].className = 'r-' + info.cls;
+  }
+}
+
+function nextHole() {
+  if (round.results.length >= 18) finishRound();
+  else playHole();
+}
+
+/* =====================================================================
+   FINISH
+   ===================================================================== */
+function finishRound() {
+  round.started = -1;
+  if (round.mode === 'daily' && !round.counted) {
+    round.counted = true;
+    const toPar = totalStrokes(round) - coursePar(round);
+    const s = store.get(LS_STATS, { played: 0, best: null, streak: 0, last: null });
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    s.streak = s.last === todayKey(y) ? s.streak + 1 : 1;
+    s.played += 1;
+    s.best = s.best == null ? toPar : Math.min(s.best, toPar);
+    s.last = round.key;
+    store.set(LS_STATS, s);
+  }
+  saveRound();
+  renderEnd();
+}
+
+function verdictFor(toPar) {
+  if (toPar <= -12) return 'Tour card material. Absolutely buried in the deep rough.';
+  if (toPar <= -6) return 'A low round. You know your golf.';
+  if (toPar <= -1) return 'Under par. Solid day at the course.';
+  if (toPar <= 4) return 'Around par. Respectable.';
+  if (toPar <= 12) return 'A weekend hacker\'s round. Go deeper next time.';
+  return 'Rough day. Maybe stick to the driving range.';
+}
+
+function scorecardTable(r, from) {
+  const ids = r.holes.slice(from, from + 9);
+  const pars = ids.map(id => holeById(id).par);
+  const res = r.results.slice(from, from + 9);
+  const sumPar = pars.reduce((a, b) => a + b, 0);
+  const sumS = res.reduce((a, x) => a + x.strokes, 0);
+  const label = from === 0 ? 'OUT' : 'IN';
+  return `<table class="sc">
+    <tr><th>Hole</th>${ids.map((_, i) => `<th>${from + i + 1}</th>`).join('')}<th>${label}</th></tr>
+    <tr><td class="rowh">Par</td>${pars.map(p => `<td>${p}</td>`).join('')}<td class="tot">${sumPar}</td></tr>
+    <tr><td class="rowh">Score</td>${res.map((x, i) => {
+      const info = resultInfo(pars[i], x.strokes, x.fail);
+      return `<td><span class="mark ${info.cls}">${x.strokes}</span></td>`;
+    }).join('')}<td class="tot">${sumS}</td></tr>
+  </table>`;
+}
+
+function shareText(r) {
+  const toPar = totalStrokes(r) - coursePar(r);
+  const em = r.results.map((x, i) => resultInfo(holeById(r.holes[i]).par, x.strokes, x.fail).emoji);
+  const title = r.mode === 'daily' ? `Deep Rough #${r.num}` : 'Deep Rough (practice)';
+  const url = location.href.split('#')[0].split('?')[0];
+  return `${title} ⛳ ${fmtToPar(toPar)} (${totalStrokes(r)})\n${em.slice(0, 9).join('')}\n${em.slice(9).join('')}\n${url}`;
+}
+
+function renderEnd() {
+  const r = round;
+  const toPar = totalStrokes(r) - coursePar(r);
+  $('f-course').textContent = r.mode === 'daily' ? `Course #${r.num} · Final` : 'Practice round · Final';
+  $('f-big').textContent = fmtToPar(toPar);
+  $('f-big').className = 'big' + (toPar < 0 ? ' under' : '');
+  $('f-sub').textContent = `${totalStrokes(r)} strokes · Par ${coursePar(r)}`;
+  $('f-verdict').textContent = verdictFor(toPar);
+  $('f-card').innerHTML = scorecardTable(r, 0) + scorecardTable(r, 9);
+  $('f-recap').innerHTML = `<summary>Hole-by-hole answers</summary><ol>${r.results.map((x, i) => {
+    const h = holeById(r.holes[i]);
+    const info = resultInfo(h.par, x.strokes, x.fail);
+    return `<li>${esc(h.prompt)}: <b>${x.answer ? esc(x.answer) : '(no answer)'}</b> · ${info.label}</li>`;
+  }).join('')}</ol>`;
+  renderStats($('stats-end'));
+  $('stats-end').hidden = r.mode !== 'daily';
+  startCountdown();
+  show('end');
+}
+
+function startCountdown() {
+  clearInterval(startCountdown._t);
+  const el = $('next-course');
+  const upd = () => {
+    const now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0);
+    const s = Math.floor((mid - now) / 1000);
+    const hh = String(Math.floor(s / 3600)).padStart(2, '0'), mm = String(Math.floor(s % 3600 / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+    el.innerHTML = `Next course tees off in<br><b>${hh}:${mm}:${ss}</b>`;
+  };
+  upd(); startCountdown._t = setInterval(upd, 1000);
+}
+
+$('share-btn').onclick = async () => {
+  const text = shareText(round);
+  try { await navigator.clipboard.writeText(text); toast('Scorecard copied!'); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Scorecard copied!'); } catch { toast('Copy failed'); }
+    ta.remove();
+  }
+};
+$('practice-btn-end').onclick = () => startRound(newRound('practice'));
+
+/* =====================================================================
+   GLOBAL WIRING
+   ===================================================================== */
+$('help-btn').onclick = () => { $('help').hidden = false; };
+$('help-close').onclick = () => { $('help').hidden = true; };
+$('help').addEventListener('click', e => { if (e.target.id === 'help') $('help').hidden = true; });
+$('home-link').onclick = e => {
+  e.preventDefault();
+  const midHole = !$('screen-play').hidden && round && round.started === round.results.length;
+  if (midHole && round.mode === 'daily' && !confirm('Leave this hole? It will count as out of time when you come back.')) return;
+  clearInterval(timer);
+  renderStart();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('help').hidden = true;
+});
+
+// First visit: show how to play
+if (!store.get(LS_STATS, null) && !store.get(LS_ROUND, null)) $('help').hidden = false;
+renderStart();
+</script>
+</body>
+</html>
